@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Hook de git (pre-push): no deja subir sin la auditoría de hoy.
+# Es el mismo candado que .claude/hooks/exige-auditoria.sh, pero puesto en git: vale para
+# cualquier push, lo haga Claude o una persona, desde Bash, PowerShell o un editor.
+#
+# No se activa solo. Cada quien lo enciende una vez en su copia:
+#   git config core.hooksPath .githooks
+# y lo apaga con:
+#   git config --unset core.hooksPath
+#
+# git le pasa por la entrada estándar una línea por cada rama que se sube.
+# Salidas: 0 el push sigue; 1 el push se detiene.
+set -u
+
+# Si no hay nada que subir, no hay nada que exigir.
+lineas="$(cat)"
+[ -n "$lineas" ] || exit 0
+
+raiz="$(git rev-parse --show-toplevel 2>/dev/null)"
+if [ -z "$raiz" ]; then
+  echo "pre-push: no pude ubicar la raíz del repositorio; no revisé la auditoría." >&2
+  exit 0
+fi
+
+hoy="$(date +%Y-%m-%d)"
+reporte="reportes/auditoria-$hoy.md"
+
+if [ -f "$raiz/$reporte" ]; then
+  exit 0
+fi
+
+echo "Push detenido: falta la auditoría de hoy ($reporte)." >&2
+echo "Corre la auditoría diaria (skill auditoria-diaria o ./scripts/auditoria-ci.sh) y vuelve a intentar." >&2
+exit 1
