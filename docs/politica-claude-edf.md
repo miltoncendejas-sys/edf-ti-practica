@@ -35,7 +35,7 @@ Lo marcado [pendiente] no está decidido; mientras tanto vale la opción más re
 ## 4. Qué se registra y dónde
 | Qué | Dónde | Se versiona |
 |---|---|---|
-| Cada herramienta usada: hora, herramienta y objetivo, sin el resultado | `bitacora/AAAA-MM-DD.log` (hook `bitacora.sh`) | No |
+| Cada herramienta usada: fecha, usuario, sesión, herramienta y objetivo, sin el resultado | `bitacora/claude-AAAA-MM-DD.jsonl` (hook `bitacora.sh`) | No |
 | Auditoría del día; sin ella no hay commit (hook `exige-auditoria.sh`) | `reportes/auditoria-AAAA-MM-DD.md` | No |
 | Auditoría del CI | `reportes/auditoria.json`, como artefacto de la corrida | No |
 | Decisiones técnicas y cambios | `docs/decisiones.md` y el historial de git | Sí |
