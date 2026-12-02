@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "properties": {
+    "estado": {
+      "type": "string",
+      "enum": ["OK", "HALLAZGOS"],
+      "description": "OK si no hubo ningún hallazgo; HALLAZGOS si hubo al menos uno."
+    },
+    "altos": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Cuántos hallazgos tienen severidad alta."
+    },
+    "hallazgos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "archivo": {
+            "type": "string",
+            "description": "Ruta del archivo, relativa a la raíz del repositorio."
+          },
+          "severidad": {
+            "type": "string",
+            "enum": ["alta", "media", "baja"]
+          },
+          "detalle": {
+            "type": "string",
+            "description": "Qué se encontró, sin copiar el valor de ningún secreto."
+          }
+        },
+        "required": ["archivo", "severidad", "detalle"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["estado", "altos", "hallazgos"],
+  "additionalProperties": false
+}

@@ -11,3 +11,6 @@ respaldos/
 
 # Reportes que exporta el laboratorio de la Sesión 3
 reportes/
+
+# Bitácora local que escribe el hook .claude/hooks/bitacora.sh
+bitacora/

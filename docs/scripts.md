@@ -68,3 +68,22 @@ Envía un mensaje con `curl` a un webhook ficticio (dominio `.invalid`, nunca re
 ```
 
 Tiene un token escrito en el código **a propósito**: es uno de los 5 hallazgos de la práctica.
+
+## auditoria-ci.sh
+
+Auditoría sin interacción, pensada para el CI. Corre la skill `auditoria-diaria` con
+`claude -p` y exige que la respuesta cumpla [esquema-auditoria.json](esquema-auditoria.json).
+
+```bash
+./scripts/auditoria-ci.sh
+```
+
+- Guarda la respuesta completa de `claude` en `reportes/auditoria.json`; el resultado va en
+  `structured_output` (`estado`, `altos` y `hallazgos` con `archivo`, `severidad` y `detalle`).
+- La skill escribe además `reportes/auditoria-AAAA-MM-DD.md`, el reporte que pide el hook
+  `exige-auditoria.sh` antes de un commit.
+- Necesita `claude` y `node`. No usa `jq`. `claude` toma su credencial del entorno.
+- Decide con `altos` y, por si no cuadran, con los hallazgos de severidad `alta`: toma el mayor y avisa.
+- Códigos de salida: `0` sin hallazgos altos, `1` con hallazgos altos, `2` no se pudo auditar
+  (falta una herramienta, `claude` falló o la respuesta no trae `structured_output`).
+- En este repositorio sale con `1`: los secretos sembrados para la práctica cuentan como altos.

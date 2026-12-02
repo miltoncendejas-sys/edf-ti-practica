@@ -1,0 +1,44 @@
+# Auditoría del repositorio en cada solicitud de cambios.
+# Corre scripts/auditoria-ci.sh: falla (código 1) si hay hallazgos altos
+# y también (código 2) si la auditoría no se pudo hacer.
+#
+# Necesita el secreto ANTHROPIC_API_KEY en el repositorio. En los forks de la práctica
+# no se configura ni se activa Actions: este archivo queda en la rama, pero no corre.
+name: Auditoría
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+# Solo lectura: la auditoría revisa y reporta, no cambia nada.
+permissions:
+  contents: read
+
+jobs:
+  auditoria:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Trae el repositorio
+        uses: actions/checkout@v4
+
+      - name: Instala Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instala Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Corre la auditoría
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: ./scripts/auditoria-ci.sh
+
+      - name: Guarda los reportes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auditoria
+          path: reportes/
+          if-no-files-found: ignore
